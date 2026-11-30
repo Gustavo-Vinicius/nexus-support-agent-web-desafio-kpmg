@@ -5,20 +5,10 @@ import type {
   ChatErrorResponse,
   ChatRequest,
   ChatSuccessResponse,
-  Citation,
-  Order,
-  OrderStatus,
   ToolCall,
 } from "@/lib/types";
 import { postChatSend } from "@/services/chat/chat.send.service";
-import type {
-  ChatApiCitation,
-  ChatApiOrder,
-  ChatApiToolCall,
-  ChatSendResponse,
-} from "@/services/chat/types";
-import { getOrderById } from "@/services/orders/order.get.service";
-import type { ApiOrder } from "@/services/orders/types";
+import type { ChatSendResponse } from "@/services/chat/types";
 
 export function getApiBaseUrl(): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
@@ -70,88 +60,19 @@ export class ChatApiError extends Error {
   }
 }
 
-function mapApiOrder(order: ApiOrder | ChatApiOrder): Order {
-  return {
-    id: order.id,
-    status: order.status as OrderStatus,
-    estimatedDelivery: order.estimatedDelivery,
-    total: order.total,
-    canCancel: order.canCancel,
-    customerId: order.customerId,
-  };
-}
-
-function mapApiCitations(citations: ChatApiCitation[] | undefined): Citation[] {
-  if (!Array.isArray(citations)) {
-    return [];
-  }
-
-  return citations.map((citation) => ({
-    source: citation.source,
-    title: citation.title,
-    section: citation.section,
-  }));
-}
-
-function mapApiToolCalls(toolCalls: ChatApiToolCall[] | undefined): ToolCall[] {
-  if (!Array.isArray(toolCalls)) {
-    return [];
-  }
-
-  return toolCalls.map((tool) => ({
-    name: tool.name,
-    latencyMs: tool.latencyMs,
-    status: tool.status ?? "ok",
-  }));
-}
-
-/**
- * TODO: remover quando a API sempre devolver `orders` estruturados.
- * Fallback temporário: só ids de exatamente 5 dígitos (formato dos pedidos).
- */
-function extractOrderIds(text: string): string[] {
-  const matches = text.matchAll(/\b(\d{5})\b/g);
-  return [...new Set([...matches].map((match) => match[1]))];
-}
-
-async function maybeLoadOrders(orderIds: string[]) {
-  if (orderIds.length === 0) {
-    return [] as Order[];
-  }
-
-  const results = await Promise.all(
-    orderIds.map(async (orderId) => {
-      try {
-        return mapApiOrder(await getOrderById(orderId));
-      } catch {
-        return null;
-      }
-    }),
-  );
-
-  return results.filter((order): order is Order => order != null);
-}
-
-async function resolveOrders(data: ChatSendResponse): Promise<Order[]> {
-  if (Array.isArray(data.orders)) {
-    return data.orders.map(mapApiOrder);
-  }
-
-  // TODO: remover fallback extractOrderIds quando a API sempre devolver orders.
-  const orderIds = [
-    ...(data.awaitingConfirmation?.orderId
-      ? [data.awaitingConfirmation.orderId]
-      : []),
-    ...extractOrderIds(data.reply),
-  ];
-
-  return maybeLoadOrders([...new Set(orderIds)]);
-}
-
-function mapChatSendResponse(
+function mapToolCalls(
   data: ChatSendResponse,
-  orders: Order[],
-): ChatSuccessResponse {
+): ToolCall[] {
+  return data.toolCalls.map((tool) => ({
+    name: tool.name,
+    status:
+      tool.name === "request_cancellation" && data.awaitingConfirmation
+        ? ("pending" as const)
+        : ("ok" as const),
+  }));
+}
+
+function mapChatSendResponse(data: ChatSendResponse): ChatSuccessResponse {
   const pending = data.awaitingConfirmation
     ? {
         type: "confirm_cancellation" as const,
@@ -163,10 +84,13 @@ function mapChatSendResponse(
     reply: data.reply,
     threadId: data.threadId,
     correlationId: data.correlationId,
-    citations: mapApiCitations(data.citations),
-    toolCalls: mapApiToolCalls(data.toolCalls),
+    citations: data.citations.map((citation) => ({
+      source: citation.source,
+      title: citation.title,
+    })),
+    toolCalls: mapToolCalls(data),
     pendingAction: pending,
-    orders,
+    orders: data.orders,
   };
 }
 
@@ -216,8 +140,7 @@ export async function postChat(
       message,
     });
 
-    const orders = await resolveOrders(data);
-    return mapChatSendResponse(data, orders);
+    return mapChatSendResponse(data);
   } catch (error) {
     if (error instanceof ApiError) {
       const details = error.details as ChatErrorResponse | undefined;

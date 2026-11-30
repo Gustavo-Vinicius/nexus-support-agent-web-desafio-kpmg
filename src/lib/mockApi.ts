@@ -120,7 +120,7 @@ export async function mockChat(
     return ok({
       reply:
         "Para eletrônicos, a devolução pode ser solicitada em até **7 dias corridos** após o recebimento, desde que o produto esteja lacrado e com a nota fiscal. Após a aprovação, o reembolso é processado em até **10 dias úteis**.",
-      citations: [{ source: "devolucao.md", section: "Eletrônicos" }],
+      citations: [{ source: "devolucao.md", title: "Eletrônicos" }],
       toolCalls: [
         { name: "search_knowledge", latencyMs: 240, status: "ok" },
       ],
@@ -154,7 +154,7 @@ export async function mockChat(
     return ok({
       reply:
         "Encontrei o pedido e ele ainda está dentro do prazo para cancelamento. Confirme se deseja seguir com a solicitação.",
-      citations: [{ source: "cancelamento.md", section: "Condições" }],
+      citations: [{ source: "cancelamento.md", title: "Condições" }],
       toolCalls: [
         { name: "request_cancellation", latencyMs: 210, status: "pending" },
       ],
@@ -239,7 +239,7 @@ export async function mockChat(
     return ok({
       reply:
         "Quando um pedido atrasa, você pode acompanhar a nova previsão, abrir uma reclamação de entrega ou solicitar cancelamento se ainda estiver elegível. Quer que eu consulte um pedido específico?",
-      citations: [{ source: "entregas.md", section: "Atrasos" }],
+      citations: [{ source: "entregas.md", title: "Atrasos" }],
       toolCalls: [
         { name: "search_knowledge", latencyMs: 200, status: "ok" },
       ],

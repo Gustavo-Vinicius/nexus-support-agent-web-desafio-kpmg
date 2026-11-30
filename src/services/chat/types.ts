@@ -1,3 +1,5 @@
+import type { Order } from "@/lib/types";
+
 export type ChatSendRequest = {
   sessionId: string;
   message: string;
@@ -8,37 +10,15 @@ export type ChatAwaitingConfirmation = {
   prompt: string;
 };
 
-export type ChatApiCitation = {
-  source: string;
-  title?: string;
-  section?: string;
-};
-
-export type ChatApiToolCall = {
-  name: string;
-  args?: Record<string, unknown>;
-  latencyMs?: number;
-  status?: "ok" | "error" | "pending";
-};
-
-export type ChatApiOrder = {
-  id: string;
-  customerId?: string;
-  status: string;
-  estimatedDelivery: string;
-  total: number;
-  canCancel: boolean;
-};
-
 /** Resposta real de POST /chat (Nexus Support Agent API). */
 export type ChatSendResponse = {
   reply: string;
   threadId: string;
-  correlationId?: string;
-  orders?: ChatApiOrder[];
-  citations?: ChatApiCitation[];
-  toolCalls?: ChatApiToolCall[];
+  orders: Order[];
+  citations: { source: string; title?: string }[];
+  toolCalls: { name: string; args?: Record<string, unknown> }[];
   awaitingConfirmation?: ChatAwaitingConfirmation;
+  correlationId?: string;
 };
 
 export type ChatApiErrorBody = {

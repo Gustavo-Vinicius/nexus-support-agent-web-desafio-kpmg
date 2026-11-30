@@ -17,24 +17,14 @@ type AssistantMessageProps = {
 
 function ToolCallChip({ tool }: { tool: ToolCall }) {
   if (tool.status === "pending") {
-    return (
-      <Chip variant="warning">
-        {tool.name} · aguardando confirmação
-      </Chip>
-    );
+    return <Chip variant="warning">aguardando confirmação</Chip>;
   }
 
   if (tool.status === "error") {
     return <Chip variant="danger">{tool.name} · erro</Chip>;
   }
 
-  return (
-    <Chip variant="tool">
-      {tool.latencyMs != null
-        ? `${tool.name} · ${tool.latencyMs} ms`
-        : tool.name}
-    </Chip>
-  );
+  return <Chip variant="tool">{tool.name}</Chip>;
 }
 
 export function AssistantMessage({
@@ -94,20 +84,19 @@ export function AssistantMessage({
           {isError && message.correlationId ? (
             <Chip variant="tool">{message.correlationId}</Chip>
           ) : null}
-          {message.citations?.map((citation) => {
-            const detail = citation.title ?? citation.section;
-            return (
-              <Chip
-                key={`${citation.source}-${detail ?? "source"}`}
-                variant="citation"
-              >
-                {detail ? `${citation.source} § ${detail}` : citation.source}
-              </Chip>
-            );
-          })}
+          {message.citations?.map((citation) => (
+            <Chip
+              key={`${citation.source}-${citation.title ?? "source"}`}
+              variant="citation"
+            >
+              {citation.title
+                ? `${citation.source} § ${citation.title}`
+                : citation.source}
+            </Chip>
+          ))}
           {message.toolCalls?.map((tool) => (
             <ToolCallChip
-              key={`${tool.name}-${tool.status}-${tool.latencyMs ?? "na"}`}
+              key={`${tool.name}-${tool.status}`}
               tool={tool}
             />
           ))}

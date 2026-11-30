@@ -1,11 +1,11 @@
 export type Citation = {
   source: string;
   title?: string;
-  section?: string;
 };
 
 export type ToolCall = {
   name: string;
+  args?: Record<string, unknown>;
   latencyMs?: number;
   status: "ok" | "error" | "pending";
 };
