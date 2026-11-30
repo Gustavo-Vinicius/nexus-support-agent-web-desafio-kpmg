@@ -116,8 +116,8 @@ export async function postChat(
       }
       throw new ChatApiError(
         0,
-        "NETWORK_ERROR",
-        "Falha de rede ao contatar o serviço.",
+        "api_unavailable",
+        "Não foi possível conectar à API. Confirme se o backend está rodando e tente novamente.",
       );
     }
   }
@@ -144,19 +144,29 @@ export async function postChat(
   } catch (error) {
     if (error instanceof ApiError) {
       const details = error.details as ChatErrorResponse | undefined;
+      const isApiOffline =
+        error.status === 502 ||
+        /não foi possível conectar/i.test(error.message);
+
       throw new ChatApiError(
         error.status,
         details?.error ??
-          (error.status === 503 ? "llm_unavailable" : "REQUEST_FAILED"),
-        error.message,
+          (isApiOffline
+            ? "api_unavailable"
+            : error.status === 503
+              ? "llm_unavailable"
+              : "REQUEST_FAILED"),
+        isApiOffline
+          ? "Não foi possível conectar à API. Confirme se o backend está rodando e tente novamente."
+          : error.message,
         details?.correlationId,
       );
     }
 
     throw new ChatApiError(
       0,
-      "NETWORK_ERROR",
-      "Falha de rede ao contatar o serviço.",
+      "api_unavailable",
+      "Não foi possível conectar à API. Confirme se o backend está rodando e tente novamente.",
     );
   }
 }
