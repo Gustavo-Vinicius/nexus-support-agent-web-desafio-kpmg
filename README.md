@@ -2,7 +2,7 @@
 
 Interface web do **Nexus Support Agent**: chat de atendimento ao cliente da Nexus Commerce, com respostas fundamentadas em pedidos e base de conhecimento.
 
-API (backend do desafio): [nexus-support-agent-desafil-kpmg](https://github.com/Gustavo-Vinicius/nexus-support-agent-desafil-kpmg)
+API (backend do desafio): [nexus-support-agent-desafio-kpmg](https://github.com/Gustavo-Vinicius/nexus-support-agent-desafio-kpmg)
 
 ## Screenshots
 
