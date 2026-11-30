@@ -14,7 +14,6 @@ export async function postChatSend(
     headers: {
       "Content-Type": "application/json",
     },
-    auth: "admin",
   });
 
   if (!response.ok) {

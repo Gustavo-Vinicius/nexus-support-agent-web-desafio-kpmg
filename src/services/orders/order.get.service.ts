@@ -11,7 +11,6 @@ export async function getOrderById(orderId: string): Promise<ApiOrder> {
     headers: {
       Accept: "application/json",
     },
-    auth: "admin",
   });
 
   if (!response.ok) {

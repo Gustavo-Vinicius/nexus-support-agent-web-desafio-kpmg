@@ -19,7 +19,6 @@ export async function deleteSession(sessionId: string): Promise<void> {
     headers: {
       Accept: "application/json",
     },
-    auth: "admin",
   });
 
   if (!response.ok) {

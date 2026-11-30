@@ -3,23 +3,6 @@ import { NextRequest } from "next/server";
 
 import { StorageKey } from "@/enum/storage-key.enum";
 import { resolveServerApiBaseUrl } from "@/services/http/api-base-url";
-import {
-  HTTP_AUTH_HEADER,
-  HTTP_AUTH_QUERY,
-  HttpAuthContext,
-} from "@/services/http/types";
-
-function resolveAuthContext(request: NextRequest): HttpAuthContext {
-  const authHeader = request.headers.get(HTTP_AUTH_HEADER);
-  const authQuery = request.nextUrl.searchParams.get(HTTP_AUTH_QUERY);
-  const auth = authHeader ?? authQuery;
-
-  if (auth === "public" || auth === "admin" || auth === "none") {
-    return auth;
-  }
-
-  return "admin";
-}
 
 async function readResponsePayload(response: Response): Promise<{
   isJson: boolean;
@@ -52,9 +35,7 @@ async function handler(
   const endpoint = path.join("/");
 
   const requestUrl = new URL(request.url);
-  const apiSearchParams = new URLSearchParams(requestUrl.search);
-  apiSearchParams.delete(HTTP_AUTH_QUERY);
-  const queryString = apiSearchParams.toString();
+  const queryString = requestUrl.searchParams.toString();
 
   let apiBase = "";
   try {
@@ -77,18 +58,9 @@ async function handler(
     queryString ? `?${queryString}` : ""
   }`;
 
-  const publicToken = cookieStore.get(StorageKey.PUBLIC_ACCESS_TOKEN)?.value;
-  const adminToken = cookieStore.get(StorageKey.ACCESS_TOKEN)?.value;
-  const authContext = resolveAuthContext(request);
+  const token = cookieStore.get(StorageKey.ACCESS_TOKEN)?.value;
 
-  const token =
-    authContext === "public"
-      ? publicToken
-      : authContext === "admin"
-        ? (adminToken ?? publicToken)
-        : undefined;
-
-  if (authContext === "admin" && !token) {
+  if (!token) {
     return Response.json(
       {
         message: "Não autenticado.",
@@ -96,7 +68,7 @@ async function handler(
           endpoint,
           method: request.method,
           status: 401,
-          reason: "ACCESS_TOKEN/PUBLIC_ACCESS_TOKEN ausente no cookie.",
+          reason: "ACCESS_TOKEN ausente no cookie.",
         },
       },
       { status: 401 },
@@ -117,7 +89,7 @@ async function handler(
       method: request.method,
       headers: {
         Accept: request.headers.get("accept") ?? "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        Authorization: `Bearer ${token}`,
         ...(request.headers.get("content-type")
           ? { "Content-Type": request.headers.get("content-type")! }
           : {}),

@@ -9,10 +9,5 @@ export enum StorageKey {
   USER_ACCESS = `${PREFIX}:user-access`,
   REMEMBER_LOGIN = `${PREFIX}:remember-login`,
 
-  PUBLIC_ACCESS_TOKEN = `${PREFIX}:public-access-token`,
-  PUBLIC_USER_ACCESS = `${PREFIX}:public-user-access`,
-  PUBLIC_USER_DATA = `${PREFIX}:public-user-client`,
-  PUBLIC_ACCESS_PARAMS = `${PREFIX}:public-access-params`,
-
   THEME_STORAGE_KEY = `${PREFIX}:tenant-theme`,
 }
