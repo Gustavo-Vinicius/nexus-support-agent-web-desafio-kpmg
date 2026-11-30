@@ -2,6 +2,8 @@
 
 Interface web do **Nexus Support Agent**: chat de atendimento ao cliente da Nexus Commerce, com respostas fundamentadas em pedidos e base de conhecimento.
 
+API (backend do desafio): [nexus-support-agent-desafil-kpmg](https://github.com/Gustavo-Vinicius/nexus-support-agent-desafil-kpmg)
+
 ## Screenshots
 
 ### Abertura — seleção de cliente
@@ -124,3 +126,14 @@ No modo real, a API precisa estar acessível na URL configurada. O front **não*
 - Sessão (token, userId, sessionId) fica em `sessionStorage`
 - O status “Modelo online / indisponível” no header reflete a disponibilidade do backend (ou mock)
 - Variáveis `NEXT_PUBLIC_*` são embutidas no build — altere o `.env` e reinicie o `yarn dev` após mudanças
+
+## Limitações
+
+- O token mock é gravado em cookie **não HttpOnly** (necessário para o proxy no browser nesta demo); não é adequado para produção
+- Histórico e lista de sessões ficam só no `sessionStorage` do browser (somem ao fechar a aba)
+- A lista de clientes na abertura é mock local alinhada ao `AUTH_TOKENS` da API
+- O frontend é **opcional** ao desafio: a API funciona de forma independente
+
+## Uso de IA no desenvolvimento
+
+Ferramentas de IA (Cursor / assistentes de código) foram usadas para acelerar scaffolding, refactors, correções de bugs e documentação. A arquitetura, as decisões de produto e a validação das regras do enunciado foram revisadas manualmente.
