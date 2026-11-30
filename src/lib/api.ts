@@ -5,10 +5,18 @@ import type {
   ChatErrorResponse,
   ChatRequest,
   ChatSuccessResponse,
+  Citation,
   Order,
+  OrderStatus,
+  ToolCall,
 } from "@/lib/types";
 import { postChatSend } from "@/services/chat/chat.send.service";
-import type { ChatSendResponse } from "@/services/chat/types";
+import type {
+  ChatApiCitation,
+  ChatApiOrder,
+  ChatApiToolCall,
+  ChatSendResponse,
+} from "@/services/chat/types";
 import { getOrderById } from "@/services/orders/order.get.service";
 import type { ApiOrder } from "@/services/orders/types";
 
@@ -55,17 +63,17 @@ export class ChatApiError extends Error {
     public readonly status: number,
     public readonly error: string,
     message: string,
-    public readonly correlationId: string,
+    public readonly correlationId?: string,
   ) {
     super(message);
     this.name = "ChatApiError";
   }
 }
 
-function mapApiOrder(order: ApiOrder): Order {
+function mapApiOrder(order: ApiOrder | ChatApiOrder): Order {
   return {
     id: order.id,
-    status: order.status,
+    status: order.status as OrderStatus,
     estimatedDelivery: order.estimatedDelivery,
     total: order.total,
     canCancel: order.canCancel,
@@ -73,8 +81,36 @@ function mapApiOrder(order: ApiOrder): Order {
   };
 }
 
+function mapApiCitations(citations: ChatApiCitation[] | undefined): Citation[] {
+  if (!Array.isArray(citations)) {
+    return [];
+  }
+
+  return citations.map((citation) => ({
+    source: citation.source,
+    title: citation.title,
+    section: citation.section,
+  }));
+}
+
+function mapApiToolCalls(toolCalls: ChatApiToolCall[] | undefined): ToolCall[] {
+  if (!Array.isArray(toolCalls)) {
+    return [];
+  }
+
+  return toolCalls.map((tool) => ({
+    name: tool.name,
+    latencyMs: tool.latencyMs,
+    status: tool.status ?? "ok",
+  }));
+}
+
+/**
+ * TODO: remover quando a API sempre devolver `orders` estruturados.
+ * Fallback temporário: só ids de exatamente 5 dígitos (formato dos pedidos).
+ */
 function extractOrderIds(text: string): string[] {
-  const matches = text.matchAll(/\b(\d{4,})\b/g);
+  const matches = text.matchAll(/\b(\d{5})\b/g);
   return [...new Set([...matches].map((match) => match[1]))];
 }
 
@@ -96,6 +132,22 @@ async function maybeLoadOrders(orderIds: string[]) {
   return results.filter((order): order is Order => order != null);
 }
 
+async function resolveOrders(data: ChatSendResponse): Promise<Order[]> {
+  if (Array.isArray(data.orders)) {
+    return data.orders.map(mapApiOrder);
+  }
+
+  // TODO: remover fallback extractOrderIds quando a API sempre devolver orders.
+  const orderIds = [
+    ...(data.awaitingConfirmation?.orderId
+      ? [data.awaitingConfirmation.orderId]
+      : []),
+    ...extractOrderIds(data.reply),
+  ];
+
+  return maybeLoadOrders([...new Set(orderIds)]);
+}
+
 function mapChatSendResponse(
   data: ChatSendResponse,
   orders: Order[],
@@ -110,17 +162,9 @@ function mapChatSendResponse(
   return {
     reply: data.reply,
     threadId: data.threadId,
-    correlationId: data.threadId,
-    citations: [],
-    toolCalls: pending
-      ? [
-          {
-            name: "request_cancellation",
-            latencyMs: 0,
-            status: "pending",
-          },
-        ]
-      : [],
+    correlationId: data.correlationId,
+    citations: mapApiCitations(data.citations),
+    toolCalls: mapApiToolCalls(data.toolCalls),
     pendingAction: pending,
     orders,
   };
@@ -150,7 +194,6 @@ export async function postChat(
         0,
         "NETWORK_ERROR",
         "Falha de rede ao contatar o serviço.",
-        "local",
       );
     }
   }
@@ -164,7 +207,6 @@ export async function postChat(
       400,
       "invalid_body",
       "Mensagem obrigatória para o chat.",
-      "local",
     );
   }
 
@@ -174,14 +216,7 @@ export async function postChat(
       message,
     });
 
-    const orderIds = [
-      ...(data.awaitingConfirmation?.orderId
-        ? [data.awaitingConfirmation.orderId]
-        : []),
-      ...extractOrderIds(data.reply),
-    ];
-    const orders = await maybeLoadOrders([...new Set(orderIds)]);
-
+    const orders = await resolveOrders(data);
     return mapChatSendResponse(data, orders);
   } catch (error) {
     if (error instanceof ApiError) {
@@ -191,7 +226,7 @@ export async function postChat(
         details?.error ??
           (error.status === 503 ? "llm_unavailable" : "REQUEST_FAILED"),
         error.message,
-        details?.correlationId ?? "unknown",
+        details?.correlationId,
       );
     }
 
@@ -199,7 +234,6 @@ export async function postChat(
       0,
       "NETWORK_ERROR",
       "Falha de rede ao contatar o serviço.",
-      "local",
     );
   }
 }

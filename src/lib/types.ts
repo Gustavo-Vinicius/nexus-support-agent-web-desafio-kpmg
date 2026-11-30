@@ -1,11 +1,12 @@
 export type Citation = {
   source: string;
-  section: string;
+  title?: string;
+  section?: string;
 };
 
 export type ToolCall = {
   name: string;
-  latencyMs: number;
+  latencyMs?: number;
   status: "ok" | "error" | "pending";
 };
 
@@ -39,7 +40,7 @@ export type ChatSuccessResponse = {
   toolCalls: ToolCall[];
   orders: Order[];
   pendingAction?: PendingAction;
-  correlationId: string;
+  correlationId?: string;
   threadId?: string;
 };
 

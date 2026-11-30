@@ -107,7 +107,9 @@ export function useChat({
           orders: response.orders,
           pendingAction: response.pendingAction,
           confirmationResolved: response.pendingAction ? null : undefined,
-          correlationId: response.correlationId,
+          ...(response.correlationId
+            ? { correlationId: response.correlationId }
+            : {}),
         });
 
         const next = [...withUser, assistantMessage];
@@ -121,7 +123,6 @@ export function useChat({
                 0,
                 "NETWORK_ERROR",
                 "Falha de rede ao contatar o serviço.",
-                "local",
               );
 
         if (
@@ -135,7 +136,9 @@ export function useChat({
           role: "error",
           content: apiError.message,
           errorCode: apiError.error,
-          correlationId: apiError.correlationId,
+          ...(apiError.correlationId
+            ? { correlationId: apiError.correlationId }
+            : {}),
         });
 
         const next = [...withUser, errorMessage];
@@ -192,7 +195,9 @@ export function useChat({
           citations: response.citations,
           toolCalls: response.toolCalls,
           orders: response.orders,
-          correlationId: response.correlationId,
+          ...(response.correlationId
+            ? { correlationId: response.correlationId }
+            : {}),
         });
 
         const next = [...marked, assistantMessage];
@@ -206,7 +211,6 @@ export function useChat({
                 0,
                 "NETWORK_ERROR",
                 "Falha de rede ao contatar o serviço.",
-                "local",
               );
 
         if (
@@ -220,7 +224,9 @@ export function useChat({
           role: "error",
           content: apiError.message,
           errorCode: apiError.error,
-          correlationId: apiError.correlationId,
+          ...(apiError.correlationId
+            ? { correlationId: apiError.correlationId }
+            : {}),
         });
 
         const next = [...marked, errorMessage];

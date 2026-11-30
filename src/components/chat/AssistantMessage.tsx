@@ -30,7 +30,9 @@ function ToolCallChip({ tool }: { tool: ToolCall }) {
 
   return (
     <Chip variant="tool">
-      {tool.name} · {tool.latencyMs} ms
+      {tool.latencyMs != null
+        ? `${tool.name} · ${tool.latencyMs} ms`
+        : tool.name}
     </Chip>
   );
 }
@@ -92,17 +94,20 @@ export function AssistantMessage({
           {isError && message.correlationId ? (
             <Chip variant="tool">{message.correlationId}</Chip>
           ) : null}
-          {message.citations?.map((citation) => (
-            <Chip
-              key={`${citation.source}-${citation.section}`}
-              variant="citation"
-            >
-              {citation.source} § {citation.section}
-            </Chip>
-          ))}
+          {message.citations?.map((citation) => {
+            const detail = citation.title ?? citation.section;
+            return (
+              <Chip
+                key={`${citation.source}-${detail ?? "source"}`}
+                variant="citation"
+              >
+                {detail ? `${citation.source} § ${detail}` : citation.source}
+              </Chip>
+            );
+          })}
           {message.toolCalls?.map((tool) => (
             <ToolCallChip
-              key={`${tool.name}-${tool.status}-${tool.latencyMs}`}
+              key={`${tool.name}-${tool.status}-${tool.latencyMs ?? "na"}`}
               tool={tool}
             />
           ))}
