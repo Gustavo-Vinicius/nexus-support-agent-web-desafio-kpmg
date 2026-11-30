@@ -3,7 +3,10 @@ export type ApiOrderStatus =
   | "shipped"
   | "delayed"
   | "delivered"
-  | "cancelled";
+  | "canceled"
+  | "cancelled"
+  | "returned"
+  | "pending_payment";
 
 export type ApiOrderItem = {
   sku: string;

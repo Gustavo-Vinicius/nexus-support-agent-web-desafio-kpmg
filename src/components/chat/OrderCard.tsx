@@ -12,7 +12,18 @@ const STATUS_MAP: Record<
   delivered: { label: "Entregue", variant: "success" },
   canceled: { label: "Cancelado", variant: "danger" },
   cancelled: { label: "Cancelado", variant: "danger" },
+  returned: { label: "Devolvido", variant: "tool" },
+  pending_payment: { label: "Aguardando pagamento", variant: "warning" },
 };
+
+function resolveStatus(status: Order["status"]) {
+  return (
+    STATUS_MAP[status as OrderStatus] ?? {
+      label: String(status),
+      variant: "tool" as const,
+    }
+  );
+}
 
 function formatDate(value: string) {
   const date = new Date(
@@ -37,7 +48,7 @@ type OrderCardProps = {
 };
 
 export function OrderCard({ order, compact = false }: OrderCardProps) {
-  const status = STATUS_MAP[order.status];
+  const status = resolveStatus(order.status);
 
   if (compact) {
     return (
