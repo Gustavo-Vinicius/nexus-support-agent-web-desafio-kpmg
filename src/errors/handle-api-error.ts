@@ -13,7 +13,7 @@ const DEFAULT_MESSAGES: Record<number, string> = {
   422: "Dados inválidos.",
   429: "Muitas requisições. Tente novamente mais tarde.",
   500: "Erro interno do servidor.",
-  502: "Servidor indisponível.",
+  502: "Não foi possível conectar à API. Confirme se o backend está rodando e tente novamente.",
   503: "Serviço indisponível.",
   504: "Tempo de resposta do servidor excedido.",
 };
