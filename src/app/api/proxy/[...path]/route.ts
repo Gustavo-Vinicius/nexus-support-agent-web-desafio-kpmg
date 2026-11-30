@@ -106,7 +106,9 @@ async function handler(
 
     return Response.json(
       {
-        message: "Não foi possível conectar à API.",
+        error: "api_unavailable",
+        message:
+          "Não foi possível conectar à API. Confirme se o backend está rodando e tente novamente.",
         _proxy: {
           endpoint,
           method: request.method,
