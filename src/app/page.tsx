@@ -91,7 +91,7 @@ export default function HomePage() {
               id={`${groupId}-title`}
               className="text-base leading-6 font-semibold text-text"
             >
-              Entrar como cliente
+              Entrar com cliente
             </h2>
             <p className="text-xs leading-4 text-text-muted">
               Autenticação simulada para a avaliação
@@ -124,10 +124,6 @@ export default function HomePage() {
           </p>
         </section>
       </div>
-
-      <p className="absolute bottom-[50px] left-1/2 z-10 -translate-x-1/2 text-center text-xs leading-4 text-white/60">
-        versão 1.0 · ambiente de avaliação
-      </p>
     </main>
   );
 }
